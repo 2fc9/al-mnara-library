@@ -1,0 +1,671 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مكتبة المنارة المركزية - الموسوعة الرقمية</title>
+    
+    <!-- مكتبة التنسيق السريع Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- مكتبات تشغيل رياكت مباشرة داخل المتصفح -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- الخطوط العربية الفخمة من جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 transition-colors duration-300">
+
+    <!-- العنصر الرئيسي الذي سيعمل داخله رياكت -->
+    <div id="root"></div>
+
+    <!-- كود البرمجة التفاعلي -->
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // الأقسام الرئيسية للمكتبة
+        const DEPARTMENTS = [
+            { id: 'mechanical', name: 'الهندسة الميكانيكية والطاقة', icon: '🔧', color: 'from-blue-600 to-cyan-500' },
+            { id: 'arabic-lit', name: 'الأدب العربي والروايات', icon: '✍️', color: 'from-amber-600 to-yellow-500' },
+            { id: 'global-novels', name: 'الروايات العالمية المترجمة', icon: '🌍', color: 'from-purple-600 to-indigo-500' },
+            { id: 'philosophy', name: 'الفلسفة وعلم المنطق', icon: '🧠', color: 'from-emerald-600 to-teal-500' },
+            { id: 'psychology', name: 'علم النفس وتطوير الذات', icon: '🌱', color: 'from-rose-600 to-pink-500' },
+            { id: 'history', name: 'التاريخ والحضارات القديمة', icon: '🏛️', color: 'from-bronze-600 to-yellow-700' },
+            { id: 'computer-science', name: 'علوم الحاسوب والذكاء الاصطناعي', icon: '💻', color: 'from-indigo-600 to-blue-500' },
+            { id: 'astronomy', name: 'علم الفلك والفيزياء الكونية', icon: '🚀', color: 'from-violet-800 to-purple-600' },
+            { id: 'islamic-studies', name: 'الدراسات والعلوم الإسلامية', icon: '🌙', color: 'from-green-600 to-emerald-500' },
+            { id: 'poetry', name: 'ديوان الشعر العربي الفصيح', icon: '📜', color: 'from-red-600 to-orange-500' }
+        ];
+
+        // كتب البداية الجاهزة بالمحتوى التفصيلي
+        const SEED_BOOKS = [
+            {
+                id: 'mech-1',
+                title: 'ديناميكا الحرارية الهندسية ورانكين',
+                author: 'د. يونس سنجل (مترجم)',
+                category: 'mechanical',
+                rating: 4.9,
+                year: '2021',
+                pages: 850,
+                language: 'عربي/إنجليزي',
+                description: 'المرجع الأهم في دراسة دورات الطاقة وتطبيقات التبريد والتكييف وهندسة القوى الميكانيكية للجامعات.',
+                chapters: ['مقدمة في الديناميكا الحرارية', 'القانون الأول والثاني للديناميكا', 'دورة رانكين البخارية وتطويرها', 'دورات الغاز والاحتراق الداخلي'],
+                featured: true
+            },
+            {
+                id: 'mech-2',
+                title: 'ميكانيكا الموائع وتطبيقات الجريان',
+                author: 'د. فرانك وايت',
+                category: 'mechanical',
+                rating: 4.8,
+                year: '2020',
+                pages: 720,
+                language: 'عربي/إنجليزي',
+                description: 'شرح مبسط وعميق لمفاهيم السوائل والغازات، ومعادلات نافيير-ستوكس وتطبيقات الجريان في الأنابيب وميكانيكا التوربينات.',
+                chapters: ['خصائص الموائع وضغوطها', 'معادلة برنولي وحفظ الزخم', 'الجريان اللزج الداخلي والخارجي', 'الآلات التوربينية الميكانيكية'],
+                featured: true
+            },
+            {
+                id: 'mech-3',
+                title: 'انتقال الحرارة الكتلي والإشعاعي',
+                author: 'د. هولمان',
+                category: 'mechanical',
+                rating: 4.7,
+                year: '2019',
+                pages: 640,
+                language: 'مترجم للعربية',
+                description: 'دراسة شاملة لطرق انتقال الحرارة بالتوصيل، الحمل، والإشعاع مع تطبيقات عملية لتصميم المبادلات الحرارية.',
+                chapters: ['انتقال الحرارة بالتوصيل المستقر', 'الحمل القسري والحر الحراري', 'التبادل الحراري الإشعاعي', 'تصميم المبادلات الحرارية الهندسية'],
+                featured: false
+            },
+            {
+                id: 'phil-1',
+                title: 'تاريخ الفلسفة الغربية',
+                author: 'برتراند راسل',
+                category: 'philosophy',
+                rating: 4.9,
+                year: '1945',
+                pages: 980,
+                language: 'عربي',
+                description: 'رحلة تاريخية وفلسفية مذهلة تستعرض الأفكار الفلسفية منذ عصر اليونان القديم وحتى العصر الحديث بنقد موضوعي فذ.',
+                chapters: ['الفلسفة ما قبل السقراطية', 'سقراط، أفلاطون وأرسطو', 'الفلسفة الأخلاقية والدينية القديمة', 'الفلسفة الحديثة من ديكارت إلى كانط'],
+                featured: true
+            },
+            {
+                id: 'phil-2',
+                title: 'هكذا تكلم زرادشت',
+                author: 'فريدريش نيتشه',
+                category: 'philosophy',
+                rating: 4.6,
+                year: '1883',
+                pages: 350,
+                language: 'عربي',
+                description: 'كتاب فلسفي روائي يعبر عن فلسفة القوة والإنسان المتفوق وصراع القيم والأخلاق التقليدية.',
+                chapters: ['خطاب زرادشت التمهيدي', 'عن تخطي الذات والإرادة للقوة', 'عن الفضيلة التي تهب', 'عن الإنسان الأعلى وسقوط الأوثان'],
+                featured: true
+            },
+            {
+                id: 'arab-1',
+                title: 'مقدمة ابن خلدون',
+                author: 'عبد الرحمن بن خلدون',
+                category: 'arabic-lit',
+                rating: 5.0,
+                year: '1377',
+                pages: 1150,
+                language: 'عربي',
+                description: 'الموسوعة التاريخية والاجتماعية الفريدة التي أسست لعلم الاجتماع الحديث وبحثت في طبائع العمران البشري.',
+                chapters: ['في العمران البشري على العموم', 'في العمران البدوي والأمم الوحشية', 'في الدول والخلافة والملك والوظائف', 'في المعاش والكسب والصناعات والعلوم'],
+                featured: true
+            },
+            {
+                id: 'arab-2',
+                title: 'ثلاثية القاهرة الخالدة',
+                author: 'نجيب محفوظ',
+                category: 'arabic-lit',
+                rating: 4.9,
+                year: '1956',
+                pages: 1200,
+                language: 'عربي',
+                description: 'الملحمة الروائية الخالدة التي تجسد الحياة الاجتماعية والسياسية في مصر من خلال أجيال عائلة السيد أحمد عبد الجواد.',
+                chapters: ['بين القصرين وتفاصيل الحياة الشعبية', 'ثورة 1919 والتحولات الكبرى', 'قصر الشوق وصراعات الأجيال', 'السكرية والمصير النهائي للعائلة'],
+                featured: true
+            },
+            {
+                id: 'glob-1',
+                title: 'الجريمة والعقاب',
+                author: 'فيودور دوستويفسكي',
+                category: 'global-novels',
+                rating: 4.9,
+                year: '1866',
+                pages: 780,
+                language: 'عربي',
+                description: 'رواية نفسية عميقة تسبر أغوار النفس البشرية وصراع الخير والشر والندم والأخلاق عبر قصة الطالب راسكولنيكوف.',
+                chapters: ['التخطيط للجريمة والدوافع الفلسفية', 'وقوع الجريمة والانهيار العصبي', 'صراع العقل مع المحقق بورفيري', 'الاعتراف، الخلاص والبعث الروحي في سيبيريا'],
+                featured: true
+            },
+            {
+                id: 'glob-2',
+                title: 'مئة عام من العزلة',
+                author: 'غابرييل غارسيا ماركيز',
+                category: 'global-novels',
+                rating: 4.8,
+                year: '1967',
+                pages: 450,
+                language: 'عربي',
+                description: 'أيقونة الواقعية السحرية التي تروي قصة عائلة بوينديا ونشأة وزوال قرية ماكوندو الخيالية في أمريكا اللاتينية.',
+                chapters: ['تأسيس ماكوندو والرحلة عبر الغابة', 'عصر الغجر والاختراعات العلمية', 'الحروب الأهلية والكولونيل أوريليانو', 'النسيان، الأعاصير والنهاية المقدرة'],
+                featured: true
+            }
+        ];
+
+        // مصفوفات الكلمات لبناء قاعدة البيانات الضخمة (400+ كتاب) تلقائياً وسريعاً
+        const AUTHOR_POOL_ARABIC = ['طه حسين', 'عباس محمود العقاد', 'مصطفى صادق الرافعي', 'جبران خليل جبران', 'توفيق الحكيم', 'إبراهيم الفقي', 'علي الوردي', 'رضوى عاشور'];
+        const AUTHOR_POOL_FOREIGN = ['ستيفن هوبكنز', 'ألبير كامو', 'تشارلز دكينز', 'جورج أورويل', 'ستيفن كوفي', 'ديل كارنيجي', 'كارل ساغان', 'ريتشارد فاينمان'];
+
+        const BOOK_WORDS_POOL = {
+            mechanical: {
+                nouns: ['هندسة', 'تصميم', 'تحليل', 'ديناميكا', 'آلات', 'توربينات', 'طاقة', 'اهتزازات'],
+                adjectives: ['حرارية', 'ميكانيكية', 'متقدمة', 'هيدروليكية', 'متجددة', 'صناعية']
+            },
+            philosophy: {
+                nouns: ['فلسفة', 'تأملات', 'منطق', 'وجودية', 'العقل', 'المعرفة', 'الأخلاق'],
+                adjectives: ['الحديثة', 'الإنسانية', 'الفكرية', 'العقلانية', 'المعاصرة']
+            },
+            'arabic-lit': {
+                nouns: ['حديث', 'أشجان', 'أيام', 'شروق', 'ظلال', 'مرايا', 'أدب', 'رواية'],
+                adjectives: ['العربية', 'المعاصرة', 'الشرقية', 'الخالدة', 'الجميلة']
+            },
+            'global-novels': {
+                nouns: ['بؤساء', 'قلعة', 'رحلة', 'صوت', 'كبرياء', 'وداع', 'شتاء'],
+                adjectives: ['العظيم', 'الأخير', 'الغامض', 'العالمي', 'المظلم', 'السحري']
+            },
+            psychology: {
+                nouns: ['علم نفس', 'شخصية', 'تفكير', 'سلوك', 'عقل', 'ذكاء', 'نجاح', 'تطوير'],
+                adjectives: ['إيجابي', 'بشري', 'ذاتي', 'عاطفي', 'عملي', 'اجتماعي']
+            },
+            history: {
+                nouns: ['تاريخ', 'حضارة', 'إمبراطورية', 'صعود', 'سقوط', 'حروب', 'ملوك'],
+                adjectives: ['القديمة', 'العظمى', 'الإسلامية', 'العالمي', 'الذهبي']
+            },
+            'computer-science': {
+                nouns: ['برمجة', 'خوارزميات', 'ذكاء', 'بيانات', 'شبكات', 'أمن', 'حوسبة'],
+                adjectives: ['اصطناعي', 'سحابي', 'عميق', 'متقدم', 'سبراني', 'رقمي']
+            },
+            astronomy: {
+                nouns: ['كون', 'فضاء', 'ثقوب', 'مجرة', 'كواكب', 'أوتار', 'نجوم'],
+                adjectives: ['سوداء', 'فلكية', 'كونية', 'نسبية', 'الكمومي']
+            },
+            'islamic-studies': {
+                nouns: ['تفسير', 'حديث', 'فقه', 'عقيدة', 'سيرة', 'أحكام', 'أصول'],
+                adjectives: ['النبوية', 'الإسلامي', 'الميسر', 'الشرعي', 'الروحي']
+            },
+            poetry: {
+                nouns: ['ديوان', 'قصائد', 'أبيات', 'بحر', 'غزل', 'رثاء', 'أشعار'],
+                adjectives: ['العربي', 'الفصيح', 'العباسي', 'الأندلسي', 'الخالد']
+            }
+        };
+
+        function generateRealisticBook(idNumber, category) {
+            const pool = BOOK_WORDS_POOL[category] || BOOK_WORDS_POOL['philosophy'];
+            const isForeign = ['global-novels', 'computer-science', 'astronomy', 'mechanical'].includes(category);
+            
+            const noun = pool.nouns[Math.floor((idNumber * 7) % pool.nouns.length)];
+            const adj = pool.adjectives[Math.floor((idNumber * 13) % pool.adjectives.length)];
+            
+            let title = `${noun} ${adj}`;
+            if (idNumber % 3 === 0) {
+                title = `مقدمة في ${noun} ${adj}`;
+            } else if (idNumber % 5 === 0) {
+                title = `أسرار ${noun} في العصر الحديث`;
+            }
+
+            const author = isForeign 
+                ? AUTHOR_POOL_FOREIGN[Math.floor((idNumber * 11) % AUTHOR_POOL_FOREIGN.length)]
+                : AUTHOR_POOL_ARABIC[Math.floor((idNumber * 11) % AUTHOR_POOL_ARABIC.length)];
+
+            const rating = (4.0 + ((idNumber * 3) % 10) / 10).toFixed(1);
+            const pages = 150 + ((idNumber * 17) % 650);
+            const year = (1950 + ((idNumber * 9) % 76)).toString();
+
+            return {
+                id: `generated-${category}-${idNumber}`,
+                title,
+                author,
+                category,
+                rating: parseFloat(rating),
+                year,
+                pages,
+                language: isForeign ? 'مترجم للعربية' : 'عربي',
+                description: `مرجع علمي وبحثي متميز يتطرق لأهم ركائز ودراسات الـ ${title} بشكل منهجي يفيد المبتدئين والمتقدمين في التخصص.`,
+                chapters: [
+                    `الباب الأول: التأسيس والمفاهيم الأولية لـ ${noun}`,
+                    `الباب الثاني: البعد العملي والمنهجي لـ ${adj}`,
+                    `الباب الثالث: دراسة حالات وتطبيقات ميدانية متكاملة`,
+                    `الباب الرابع: التطلعات المستقبلية والنقد الأكاديمي`
+                ],
+                featured: idNumber % 25 === 0
+            };
+        }
+
+        const generateFullDatabase = () => {
+            const books = [...SEED_BOOKS];
+            let currentId = 100;
+
+            DEPARTMENTS.forEach(dept => {
+                const existingCount = books.filter(b => b.category === dept.id).length;
+                const targetToGenerate = 42 - existingCount; 
+                for (let i = 0; i < targetToGenerate; i++) {
+                    books.push(generateRealisticBook(currentId++, dept.id));
+                }
+            });
+
+            return books;
+        };
+
+        const ALL_BOOKS_DATABASE = generateFullDatabase();
+
+        // ==========================================
+        // مكون الواجهة الرئيسي للتطبيق
+        // ==========================================
+        function App() {
+            const [activeTab, setActiveTab] = useState('home'); 
+            const [selectedBook, setSelectedBook] = useState(null); 
+            const [darkMode, setDarkMode] = useState(true);
+            const [fontSize, setFontSize] = useState('medium'); 
+            const [fontFamily, setFontFamily] = useState('sans'); 
+            const [readerTheme, setReaderTheme] = useState('dark'); 
+
+            const [searchQuery, setSearchQuery] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('all');
+            const [selectedLanguage, setSelectedLanguage] = useState('all');
+            const [sortBy, setSortBy] = useState('rating'); 
+
+            const [readingGoal, setReadingGoal] = useState(25); 
+            const [completedBooksCount, setCompletedBooksCount] = useState(8);
+            const [activeBookProgress, setActiveBookProgress] = useState({}); 
+            const [favorites, setFavorites] = useState([]);
+            const [notes, setNotes] = useState({}); 
+
+            useEffect(() => {
+                try {
+                    const savedFavs = localStorage.getItem('manara_favorites');
+                    if (savedFavs) setFavorites(JSON.parse(savedFavs));
+                    const savedNotes = localStorage.getItem('manara_notes');
+                    if (savedNotes) setNotes(JSON.parse(savedNotes));
+                    const savedProgress = localStorage.getItem('manara_progress');
+                    if (savedProgress) setActiveBookProgress(JSON.parse(savedProgress));
+                } catch (e) {}
+            }, []);
+
+            const toggleFavorite = (bookId) => {
+                const updated = favorites.includes(bookId)
+                    ? favorites.filter(id => id !== bookId)
+                    : [...favorites, bookId];
+                setFavorites(updated);
+                try { localStorage.setItem('manara_favorites', JSON.stringify(updated)); } catch (e) {}
+            };
+
+            const updateProgress = (bookId, percentage) => {
+                const updated = { ...activeBookProgress, [bookId]: percentage };
+                setActiveBookProgress(updated);
+                try { localStorage.setItem('manara_progress', JSON.stringify(updated)); } catch (e) {}
+            };
+
+            const saveNote = (bookId, text) => {
+                const updated = { ...notes, [bookId]: text };
+                setNotes(updated);
+                try { localStorage.setItem('manara_notes', JSON.stringify(updated)); } catch (e) {}
+            };
+
+            const filteredBooks = useMemo(() => {
+                return ALL_BOOKS_DATABASE.filter(book => {
+                    const matchesSearch = 
+                        book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                        book.author.toLowerCase().includes(searchQuery.toLowerCase());
+                    const matchesCategory = selectedCategory === 'all' || book.category === selectedCategory;
+                    const matchesLanguage = selectedLanguage === 'all' || 
+                        (selectedLanguage === 'arabic' && book.language.includes('عربي')) ||
+                        (selectedLanguage === 'translated' && book.language.includes('مترجم'));
+                    return matchesSearch && matchesCategory && matchesLanguage;
+                }).sort((a, b) => {
+                    if (sortBy === 'rating') return b.rating - a.rating;
+                    if (sortBy === 'pages') return b.pages - a.pages;
+                    return 0;
+                });
+            }, [searchQuery, selectedCategory, selectedLanguage, sortBy]);
+
+            const featuredBooks = useMemo(() => {
+                return ALL_BOOKS_DATABASE.filter(b => b.featured).slice(0, 8);
+            }, []);
+
+            const themeClasses = darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900';
+            const cardClasses = darkMode ? 'bg-slate-900/80 border border-slate-800' : 'bg-white border border-slate-200 shadow-md';
+
+            return (
+                <div className={`min-h-screen flex flex-col transition-colors duration-300 ${themeClasses}`}>
+                    
+                    {/* الهيدر العلوي */}
+                    <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${darkMode ? 'bg-slate-950/90 border-slate-800' : 'bg-white/90 border-slate-200'} px-4 py-3`}>
+                        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+                            <div className="flex items-center gap-3 cursor-pointer" onClick={() => { setActiveTab('home'); setSelectedBook(null); }}>
+                                <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-amber-600 to-yellow-500 flex items-center justify-center text-white shadow-lg">
+                                    <span className="text-2xl">🏛️</span>
+                                </div>
+                                <div>
+                                    <h1 className="text-xl font-bold bg-gradient-to-l from-amber-400 to-yellow-200 bg-clip-text text-transparent">
+                                        مكتبة المنارة المركزية
+                                    </h1>
+                                    <p className="text-xs text-slate-400">الموسوعة الأكاديمية للمهندس محمد ماجد كريم</p>
+                                </div>
+                            </div>
+
+                            {/* أزرار التنقل */}
+                            <div className="flex items-center flex-wrap justify-center gap-2">
+                                <nav className="flex items-center gap-1 bg-slate-900/65 p-1 rounded-lg border border-slate-800">
+                                    <button onClick={() => { setActiveTab('home'); setSelectedBook(null); }} className={`px-2.5 py-1 rounded text-xs ${activeTab === 'home' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300'}`}>الرئيسية</button>
+                                    <button onClick={() => { setActiveTab('library'); setSelectedBook(null); }} className={`px-2.5 py-1 rounded text-xs ${activeTab === 'library' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300'}`}>تصفح</button>
+                                    <button onClick={() => { setActiveTab('dashboard'); setSelectedBook(null); }} className={`px-2.5 py-1 rounded text-xs ${activeTab === 'dashboard' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300'}`}>الإحصاءات</button>
+                                    <button onClick={() => { setActiveTab('favorites'); setSelectedBook(null); }} className={`px-2.5 py-1 rounded text-xs ${activeTab === 'favorites' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300'}`}>المفضلة</button>
+                                    <button onClick={() => { setActiveTab('about'); setSelectedBook(null); }} className={`px-2.5 py-1 rounded text-xs ${activeTab === 'about' ? 'bg-amber-500 text-slate-950 font-bold' : 'text-slate-300'}`}>المؤسس</button>
+                                </nav>
+                                <button onClick={() => setDarkMode(!darkMode)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-amber-400 text-xs">
+                                    {darkMode ? '☀️' : '🌙'}
+                                </button>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* جسم الصفحة الرئيسي */}
+                    <main className="flex-grow max-w-7xl w-full mx-auto p-4 md:p-8">
+                        {selectedBook ? (
+                            <ImmersiveReader 
+                                book={selectedBook} 
+                                onClose={() => setSelectedBook(null)}
+                                fontSize={fontSize} setFontSize={setFontSize}
+                                fontFamily={fontFamily} setFontFamily={setFontFamily}
+                                readerTheme={readerTheme} setReaderTheme={setReaderTheme}
+                                progress={activeBookProgress[selectedBook.id] || 0}
+                                onProgressChange={(pct) => updateProgress(selectedBook.id, pct)}
+                                note={notes[selectedBook.id] || ''}
+                                onSaveNote={(txt) => saveNote(selectedBook.id, txt)}
+                            />
+                        ) : (
+                            <div>
+                                {activeTab === 'home' && <HomeTab featuredBooks={featuredBooks} departments={DEPARTMENTS} onSelectCategory={(catId) => { setSelectedCategory(catId); setActiveTab('library'); }} onOpenBook={setSelectedBook} cardClasses={cardClasses} toggleFavorite={toggleFavorite} favorites={favorites} />}
+                                {activeTab === 'library' && <LibraryTab books={filteredBooks} departments={DEPARTMENTS} selectedCategory={selectedCategory} setSelectedCategory={setSelectedCategory} selectedLanguage={selectedLanguage} setSelectedLanguage={setSelectedLanguage} sortBy={sortBy} setSortBy={setSortBy} searchQuery={searchQuery} setSearchQuery={setSearchQuery} onOpenBook={setSelectedBook} cardClasses={cardClasses} toggleFavorite={toggleFavorite} favorites={favorites} />}
+                                {activeTab === 'dashboard' && <DashboardTab completedBooksCount={completedBooksCount} setCompletedBooksCount={setCompletedBooksCount} readingGoal={readingGoal} setReadingGoal={setReadingGoal} activeBookProgress={activeBookProgress} favorites={favorites} allBooks={ALL_BOOKS_DATABASE} onOpenBook={setSelectedBook} cardClasses={cardClasses} />}
+                                {activeTab === 'favorites' && <FavoritesTab favorites={favorites} allBooks={ALL_BOOKS_DATABASE} onOpenBook={setSelectedBook} toggleFavorite={toggleFavorite} cardClasses={cardClasses} />}
+                                {activeTab === 'about' && <AboutTab cardClasses={cardClasses} />}
+                            </div>
+                        )}
+                    </main>
+
+                    {/* الفوتر مع حقوق الباشمهندس */}
+                    <footer className="mt-12 border-t border-slate-900 py-8 px-4 text-center">
+                        <p className="text-sm font-semibold">صُممت وطُوّرت بواسطة م. محمد ماجد كريم</p>
+                        <p className="text-xs text-amber-400 mt-1">جميع الحقوق محفوظة ® محمد ماجد كريم | جامعة البصرة 2026</p>
+                    </footer>
+                </div>
+            );
+        }
+
+        // ==========================================
+        // الأجزاء الفرعية للواجهات
+        // ==========================================
+
+        function HomeTab({ featuredBooks, departments, onSelectCategory, onOpenBook, cardClasses, toggleFavorite, favorites }) {
+            return (
+                <div className="space-y-12">
+                    <section className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-950 p-8 text-center md:text-right">
+                        <h2 className="text-3xl md:text-5xl font-black mb-4">أهلاً بك في <span className="text-amber-400">المنارة المركزية</span></h2>
+                        <p className="text-sm md:text-base text-slate-300 max-w-2xl leading-relaxed mb-6">مرحباً بك في بوابتك الثقافية الكبرى. تحتوي هذه المنصة على ما يزيد عن 400 كتاب في شتى العلوم، بالإضافة لجناح مخصص لميكانيك القوى.</p>
+                        <div className="flex flex-wrap justify-center md:justify-start gap-4">
+                            <button onClick={() => onSelectCategory('all')} className="px-5 py-3 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs">🚀 تصفح الموسوعة</button>
+                            <button onClick={() => onSelectCategory('mechanical')} className="px-5 py-3 rounded-xl bg-slate-900 text-white font-bold text-xs border border-slate-800">⚙️ جناح الميكانيك</button>
+                        </div>
+                    </section>
+
+                    <section className="space-y-6">
+                        <h3 className="text-xl font-bold">أجنحة المكتبة والعلوم</h3>
+                        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                            {departments.map(dept => (
+                                <div key={dept.id} onClick={() => onSelectCategory(dept.id)} className={`${cardClasses} p-6 rounded-2xl cursor-pointer text-center hover:border-amber-500 transition-all`}>
+                                    <div className="text-3xl mb-2">{dept.icon}</div>
+                                    <h4 className="font-bold text-xs">{dept.name}</h4>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="space-y-6">
+                        <h3 className="text-xl font-bold">مقتطفات وتوصيات المنارة</h3>
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            {featuredBooks.map(book => (
+                                <BookCard key={book.id} book={book} onOpenBook={onOpenBook} cardClasses={cardClasses} toggleFavorite={toggleFavorite} isFavorite={favorites.includes(book.id)} />
+                            ))}
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        function LibraryTab({ books, departments, selectedCategory, setSelectedCategory, selectedLanguage, setSelectedLanguage, sortBy, setSortBy, searchQuery, setSearchQuery, onOpenBook, cardClasses, toggleFavorite, favorites }) {
+            const [visibleCount, setVisibleCount] = useState(16);
+            useEffect(() => { setVisibleCount(16); }, [selectedCategory, selectedLanguage, searchQuery, sortBy]);
+
+            return (
+                <div className="space-y-8">
+                    <div className="bg-slate-900 border border-slate-800 p-6 rounded-3xl space-y-4">
+                        <input type="text" placeholder="ابحث عن اسم الكتاب أو الكاتب..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full p-3 bg-slate-950 border border-slate-800 rounded-xl focus:border-amber-500 text-sm focus:outline-none text-white" />
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <select value={selectedCategory} onChange={e => setSelectedCategory(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+                                <option value="all">كل الأقسام</option>
+                                {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+                            </select>
+                            <select value={selectedLanguage} onChange={e => setSelectedLanguage(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+                                <option value="all">كل اللغات</option>
+                                <option value="arabic">عربي</option>
+                                <option value="translated">مترجم</option>
+                            </select>
+                            <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-xs text-white">
+                                <option value="rating">الأعلى تقييماً</option>
+                                <option value="pages">عدد الصفحات</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+                        {books.slice(0, visibleCount).map(book => (
+                            <BookCard key={book.id} book={book} onOpenBook={onOpenBook} cardClasses={cardClasses} toggleFavorite={toggleFavorite} isFavorite={favorites.includes(book.id)} />
+                        ))}
+                    </div>
+
+                    {books.length > visibleCount && (
+                        <div className="text-center pt-4">
+                            <button onClick={() => setVisibleCount(prev => prev + 16)} className="px-6 py-2.5 rounded-xl bg-slate-900 text-amber-500 border border-slate-800 text-xs font-bold">عرض المزيد من الكتب</button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function BookCard({ book, onOpenBook, cardClasses, toggleFavorite, isFavorite }) {
+            const dept = DEPARTMENTS.find(d => d.id === book.category) || { icon: '📖', color: 'from-amber-600 to-yellow-500' };
+            return (
+                <div className={`${cardClasses} flex flex-col h-full rounded-2xl overflow-hidden`}>
+                    <div className={`relative h-44 bg-gradient-to-tr ${dept.color} flex flex-col justify-between p-4 text-white`}>
+                        <div className="flex justify-between items-center text-xs">
+                            <span className="bg-black/30 p-1 px-2 rounded-full text-[10px]">{book.language}</span>
+                            <button onClick={(e) => { e.stopPropagation(); toggleFavorite(book.id); }} className="text-lg">{isFavorite ? '❤️' : '🤍'}</button>
+                        </div>
+                        <div className="text-center">
+                            <div className="text-2xl mb-1">{dept.icon}</div>
+                            <h4 className="font-bold text-xs line-clamp-2 px-2">{book.title}</h4>
+                        </div>
+                        <div className="text-[10px] text-white/90 border-t border-white/20 pt-2 flex justify-between">
+                            <span className="truncate max-w-[100px]">{book.author}</span>
+                            <span>{book.pages} صفحة</span>
+                        </div>
+                    </div>
+                    <div className="p-4 flex-grow flex flex-col justify-between space-y-3">
+                        <p className="text-[11px] text-slate-400 line-clamp-3 leading-relaxed">{book.description}</p>
+                        <button onClick={() => onOpenBook(book)} className="w-full py-2 bg-slate-950 hover:bg-amber-500 hover:text-slate-950 text-xs font-bold rounded-xl transition-all border border-slate-800">قراءة الآن 📖</button>
+                    </div>
+                </div>
+            );
+        }
+
+        function ImmersiveReader({ book, onClose, fontSize, setFontSize, fontFamily, setFontFamily, readerTheme, setReaderTheme, progress, onProgressChange, note, onSaveNote }) {
+            const [currentPage, setCurrentPage] = useState(1);
+            const [activeTab, setActiveTab] = useState('reading');
+            const [tempNote, setTempNote] = useState(note);
+
+            const fontSizes = {
+                small: 'text-sm leading-relaxed',
+                medium: 'text-base md:text-lg leading-relaxed',
+                large: 'text-xl leading-relaxed',
+                xlarge: 'text-2xl leading-relaxed'
+            };
+
+            const themes = {
+                light: 'bg-white text-slate-900 border-slate-200',
+                sepia: 'bg-amber-50 text-amber-950 border-amber-200',
+                dark: 'bg-slate-950 text-slate-100 border-slate-900'
+            };
+
+            const handleNext = () => {
+                if (currentPage < book.pages) {
+                    const nextP = currentPage + 1;
+                    setCurrentPage(nextP);
+                    onProgressChange(Math.min(100, Math.round((nextP / book.pages) * 100)));
+                }
+            };
+
+            const handlePrev = () => {
+                if (currentPage > 1) {
+                    const prevP = currentPage - 1;
+                    setCurrentPage(prevP);
+                    onProgressChange(Math.min(100, Math.round((prevP / book.pages) * 100)));
+                }
+            };
+
+            return (
+                <div className={`rounded-3xl border p-4 md:p-8 ${themes[readerTheme]} shadow-2xl space-y-6`}>
+                    <div className="flex flex-wrap justify-between items-center gap-4 pb-4 border-b border-slate-500/10">
+                        <button onClick={onClose} className="px-4 py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl">🔙 إغلاق</button>
+                        <div className="text-center md:text-right">
+                            <h4 className="font-bold text-sm">{book.title}</h4>
+                            <p className="text-[10px] text-slate-400">للكاتب: {book.author}</p>
+                        </div>
+                        <div className="flex gap-2">
+                            <button onClick={() => setReaderTheme('sepia')} className="p-1 px-2.5 rounded bg-amber-500/10 text-xs">سيبيا 🍂</button>
+                            <button onClick={() => setReaderTheme('dark')} className="p-1 px-2.5 rounded bg-amber-500/10 text-xs">داكن 🌙</button>
+                            <button onClick={() => setReaderTheme('light')} className="p-1 px-2.5 rounded bg-amber-500/10 text-xs">فاتح ☀️</button>
+                        </div>
+                    </div>
+
+                    <div className="flex gap-4 justify-center text-xs">
+                        <button onClick={() => setActiveTab('reading')} className={`p-2 px-4 rounded-xl ${activeTab === 'reading' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-500/10'}`}>فصل القراءة</button>
+                        <button onClick={() => setActiveTab('notes')} className={`p-2 px-4 rounded-xl ${activeTab === 'notes' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-500/10'}`}>مذكراتي</button>
+                    </div>
+
+                    {activeTab === 'reading' ? (
+                        <div className={`max-w-2xl mx-auto py-8 text-center space-y-6 ${fontSizes[fontSize]}`}>
+                            <h3 className="text-xl font-bold text-amber-500">{book.chapters[0]}</h3>
+                            <p className="leading-loose">الباب الأول يبدأ بتمهيد أكاديمي شامل يستعرض فيه الكاتب أهم النظريات والأسس الفكرية والتطبيقية لهذا المرجع العلمي العظيم، مما يمهد الطريق للباحثين والطلبة للتعمق في الموضوع بطريقة منهجية سليمة.</p>
+                            <p className="leading-loose">إن الاستفادة القصوى من هذا المحتوى تتطلب مراجعة مستمرة للرسومات والبيانات وتدوين الأفكار والنقاط الجوهرية والاحتفاظ بها للرجوع السريع.</p>
+                            
+                            <div className="flex justify-between items-center pt-8 border-t border-slate-500/10 text-xs">
+                                <button onClick={handlePrev} disabled={currentPage === 1} className="p-2 px-4 bg-slate-500/10 rounded-xl disabled:opacity-30 text-white">السابق</button>
+                                <span>صفحة {currentPage} من {book.pages} ({progress}%)</span>
+                                <button onClick={handleNext} disabled={currentPage === book.pages} className="p-2 px-4 bg-slate-500/10 rounded-xl disabled:opacity-30 text-white">التالي</button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="max-w-xl mx-auto space-y-4">
+                            <textarea value={tempNote} onChange={e => setTempNote(e.target.value)} placeholder="اكتب اقتباساتك أو ملخصاتك هنا..." className="w-full h-48 p-4 rounded-xl bg-slate-500/5 border border-slate-500/20 text-xs focus:outline-none focus:border-amber-500" />
+                            <button onClick={() => { onSaveNote(tempNote); alert('تم الحفظ بنجاح!'); }} className="px-6 py-2.5 bg-amber-500 text-slate-950 text-xs font-bold rounded-xl">حفظ الملاحظة</button>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function DashboardTab({ completedBooksCount, setCompletedBooksCount, readingGoal, setReadingGoal, activeBookProgress, favorites, allBooks, onOpenBook }) {
+            const progressPercentage = Math.min(100, Math.round((completedBooksCount / readingGoal) * 100));
+            return (
+                <div className="space-y-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl text-center space-y-2">
+                            <span className="text-3xl">🏆</span>
+                            <h4 className="text-xs text-slate-400">الكتب المقروءة بالكامل</h4>
+                            <p className="text-3xl font-bold text-amber-500">{completedBooksCount}</p>
+                        </div>
+                        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl text-center space-y-2 col-span-1 md:col-span-2">
+                            <span className="text-3xl">🎯</span>
+                            <div className="flex justify-between text-xs text-slate-300">
+                                <span>هدف القراءة السنوي:</span>
+                                <span>{completedBooksCount} من {readingGoal} كتب ({progressPercentage}%)</span>
+                            </div>
+                            <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                                <div className="bg-amber-500 h-full" style={{ width: `${progressPercentage}%` }}></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function FavoritesTab({ favorites, allBooks, onOpenBook, toggleFavorite, cardClasses }) {
+            const favoriteBooks = allBooks.filter(b => favorites.includes(b.id));
+            return (
+                <div className="space-y-6">
+                    <h3 className="text-xl font-bold">الكتب المفضلة لديك</h3>
+                    {favoriteBooks.length === 0 ? (
+                        <p className="text-center py-12 text-slate-500 text-xs">لا توجد كتب في المفضلة بعد.</p>
+                    ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                            {favoriteBooks.map(book => (
+                                <BookCard key={book.id} book={book} onOpenBook={onOpenBook} cardClasses={cardClasses} toggleFavorite={toggleFavorite} isFavorite={true} />
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function AboutTab({ cardClasses }) {
+            return (
+                <div className="space-y-12">
+                    <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900/40 p-6 rounded-3xl border border-slate-800">
+                        <div className="lg:col-span-4 flex justify-center">
+                            <img src="image.png" alt="المهندس محمد ماجد كريم" className="w-64 h-72 object-cover rounded-2xl border-2 border-amber-500" onError={(e) => { e.target.src = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?fit=crop&w=800&q=80"; }} />
+                        </div>
+                        <div className="lg:col-span-8 space-y-4 text-center md:text-right">
+                            <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold">مؤسس المنصة المعرفية</span>
+                            <h2 className="text-2xl font-bold">المهندس محمد ماجد كريم</h2>
+                            <p className="text-slate-300 text-xs md:text-sm leading-relaxed">أنا المهندس محمد ماجد كريم، خريج جامعة البصرة تخصص الهندسة الميكانيكية. قمت ببناء وتأسيس هذه المنصة الرقمية العملاقة لتسهيل تصفح أمهات الكتب الهندسية والعلمية والروايات العالمية لخدمة طلبة العلم والباحثين في العراق والوطن العربي.</p>
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        // تشغيل كود رياكت وتثبيته في الصفحة
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+```
